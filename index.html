@@ -151,7 +151,7 @@
         <i data-lucide="siren" class="w-4 h-4"></i>
         <span>사건 · 사고 소식</span>
         <span id="incident-tab-badge" class="ml-1 px-2 py-0.5 text-xs rounded-full bg-slate-700 text-slate-200 font-bold">
-          4
+          6
         </span>
       </button>
 
@@ -179,7 +179,7 @@
 
   <!-- MAIN CONTENT CONTAINER -->
   <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-5 space-y-5">
-    
+
     <!-- 검색 및 부산 16개 구·군 필터 바 -->
     <section id="search-filter-bar" class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 flex flex-col sm:flex-row gap-3">
       <div class="relative flex-1">
@@ -261,9 +261,9 @@
       <div class="flex items-center justify-between">
         <h3 class="text-base font-bold text-slate-200 flex items-center space-x-2">
           <i data-lucide="newspaper" class="w-5 h-5 text-indigo-400"></i>
-          <span>부산 지역 사건 · 사고 기사 모음 (<span id="incident-count">4</span>건)</span>
+          <span>부산 지역 사건 · 사고 기사 모음 (<span id="incident-count">6</span>건)</span>
         </h3>
-        <span class="text-xs text-slate-400">교통 · 화재 · 치안 · 산업재해</span>
+        <span class="text-xs text-slate-400">교통 · 화재 · 치안 · 산업재해 · 해상</span>
       </div>
 
       <div id="incident-list" class="space-y-3"></div>
@@ -366,15 +366,16 @@
             <i data-lucide="video" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-white">부산 실시간 고속도로 · 국도 CCTV</h3>
-            <p class="text-xs text-slate-400">국가교통정보센터(ITS) 실시간 교통 영상 · 마커 또는 목록 클릭 시 재생</p>
+            <h3 class="text-base font-extrabold text-white">부산 실시간 시내 · 고속도로 · 국도 CCTV</h3>
+            <p class="text-xs text-slate-400">부산시 교통정보서비스센터 &amp; 국가교통정보센터(ITS) · 마커 또는 목록 클릭 시 재생</p>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
           <select id="cctv-road-type" class="bg-slate-950 border border-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-emerald-500">
-            <option value="ex">고속도로</option>
-            <option value="its">국도 / 주요도로</option>
+            <option value="ex" selected>고속도로 실시간 (ITS)</option>
+            <option value="its">국도 · 주요간선 실시간 (ITS)</option>
+            <option value="busan_city">부산시내 교차로 (시내간선 연계)</option>
           </select>
 
           <select id="cctv-region-select" class="bg-slate-950 border border-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-emerald-500">
@@ -385,9 +386,9 @@
           </select>
 
           <select id="cctv-map-style" title="지도 배경 변경" class="bg-slate-950 border border-slate-700 text-xs sm:text-sm rounded-xl px-3 py-2 text-slate-100 focus:outline-none focus:border-emerald-500">
-            <option value="esri_street" selected>컬러 도로지도 (권장)</option>
+            <option value="esri_sat" selected>위성 지도 (기본)</option>
+            <option value="esri_street">컬러 도로지도</option>
             <option value="esri_dark">다크 캔버스 지도</option>
-            <option value="esri_sat">위성 지도</option>
             <option value="vector_offline">부산 벡터 도로망 (오프라인용)</option>
           </select>
 
@@ -416,7 +417,7 @@
               <input
                 type="text"
                 id="cctv-search-input"
-                placeholder="지점명 검색 (예: 구서, 대저, 기장)"
+                placeholder="지점명 검색 (예: 서면, 해운대, 구서)"
                 class="w-full bg-slate-950 border border-slate-800 rounded-xl pl-9 pr-3 py-1.5 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"
               />
             </div>
@@ -456,6 +457,7 @@
 
             <div class="cctv-video-container relative bg-black aspect-video flex items-center justify-center">
               <video id="cctv-video" class="w-full h-full object-contain" controls autoplay muted playsinline></video>
+              <img id="cctv-snapshot-img" alt="실시간 CCTV 정지영상" class="hidden w-full h-full object-contain" />
 
               <div id="cctv-video-loader" class="hidden absolute inset-0 bg-black/75 flex flex-col items-center justify-center gap-2">
                 <div class="w-6 h-6 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
@@ -464,16 +466,21 @@
 
               <div id="cctv-video-error" class="hidden absolute inset-0 bg-slate-900/95 flex flex-col items-center justify-center p-4 text-center space-y-2">
                 <i data-lucide="alert-circle" class="w-6 h-6 text-amber-400"></i>
-                <p class="text-xs text-slate-300">영상을 재생할 수 없습니다.<br/>(CCTV 점검 중이거나 보안 정책 제한)</p>
-                <a id="cctv-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold">
-                  새 창에서 스트림 열기
-                </a>
+                <p id="cctv-error-msg" class="text-xs text-slate-300">브라우저 보안 정책(HTTP/CORS)으로 직접 임베드가 제한된 스트림입니다.</p>
+                <div class="flex flex-wrap items-center justify-center gap-2">
+                  <a id="cctv-direct-link" href="#" target="_blank" rel="noopener noreferrer" class="text-xs bg-emerald-600 hover:bg-emerald-500 text-white px-3 py-1.5 rounded-lg font-bold shadow">
+                    실시간 영상 새 창 열기
+                  </a>
+                  <a href="https://its.busan.go.kr" target="_blank" rel="noopener noreferrer" class="text-xs bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 px-3 py-1.5 rounded-lg font-semibold">
+                    부산시 교통정보센터
+                  </a>
+                </div>
               </div>
             </div>
 
             <div class="px-3.5 py-2 bg-slate-800/90 text-[11px] text-slate-400 flex justify-between items-center shrink-0">
               <span id="cctv-player-coords">좌표: -</span>
-              <span class="uppercase font-mono text-[10px] bg-slate-700 px-1.5 py-0.5 rounded text-slate-200">HLS LIVE</span>
+              <span id="cctv-stream-badge" class="uppercase font-mono text-[10px] bg-slate-700 px-1.5 py-0.5 rounded text-slate-200">HLS LIVE</span>
             </div>
           </div>
         </div>
@@ -504,21 +511,34 @@
       <div id="disaster-category-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
     </section>
 
-    <!-- 최하단: 언론사별 재해·재난 보도 리스트 -->
-    <section id="press-by-outlet-section" class="pt-4 border-t border-slate-800 space-y-4">
-      <div class="flex items-center justify-between gap-3">
+    <!-- BOTTOM SECTION 2: 언론사별 재난·안전 보도자료 -->
+    <section id="media-press-section" class="pt-5 border-t border-slate-800 space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div class="flex items-center space-x-2.5">
-          <div class="p-2 rounded-xl bg-slate-800 text-amber-400">
+          <div class="p-2 rounded-xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
             <i data-lucide="newspaper" class="w-5 h-5"></i>
           </div>
           <div>
-            <h3 class="text-base font-extrabold text-white">언론사별 재해 · 재난 보도</h3>
-            <p class="text-xs text-slate-400">부산 지역 재해·재난 관련 보도를 언론사별로 모아 보여드립니다.</p>
+            <div class="flex items-center space-x-2">
+              <h3 class="text-base font-extrabold text-white">
+                언론사별 재난 · 안전 보도자료
+              </h3>
+              <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-md bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                MEDIA · PRESS
+              </span>
+            </div>
+            <p class="text-xs text-slate-400">
+              지역 일간지 · 방송사 · 뉴스통신사별 부산 재난·안전 보도 및 유관기관 보도자료입니다.
+            </p>
           </div>
         </div>
-        <span id="press-outlet-count" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-800 text-amber-300 border border-slate-700 shrink-0"></span>
+
+        <!-- 언론사 필터 필 버튼 -->
+        <div id="media-press-filter-buttons" class="flex flex-wrap gap-1.5"></div>
       </div>
-      <div id="press-by-outlet-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+      <!-- 언론사별 카드 그리드 -->
+      <div id="media-press-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
     </section>
   </main>
 
@@ -528,7 +548,7 @@
       <div class="flex items-center space-x-2">
         <span class="font-bold text-slate-200">Btv 부산 안전 브리핑</span>
         <span>·</span>
-        <span>기상청 · 부산 안전 ON · 국가교통정보센터(ITS) · 부산소방재난본부 연동</span>
+        <span>기상청 · 부산 안전 ON · 부산시 교통정보서비스센터 · ITS · 부산소방재난본부 연동</span>
       </div>
       <div id="footer-briefing-period">공공기관 공식 재난·안전 및 실시간 도로 CCTV 통합</div>
     </div>
@@ -544,7 +564,7 @@
     <div id="draft-modal-box" class="bg-slate-900 border border-emerald-500/40 rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl"></div>
   </div>
 
-  <!-- MODAL 2-1: 공공기관별 전체 기사 리스트 모달 -->
+  <!-- MODAL 2-1: 공공기관별 / 언론사별 전체 기사 리스트 모달 -->
   <div id="agency-modal" class="hidden fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div id="agency-modal-box" class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden shadow-2xl"></div>
   </div>
@@ -607,8 +627,8 @@
       {
         id: 'dis-1',
         type: 'disaster',
-        date: '2026-11-12',
-        dateLabel: '11월 12일 (오늘)',
+        date: '2026-12-03',
+        dateLabel: '12월 3일 (오늘)',
         severity: '주의',
         category: '해상/풍랑특보',
         district: '부산 앞바다 · 남해동부먼바다',
@@ -616,63 +636,63 @@
         summary: '기상청과 부산 안전 ON에 따르면 남해동부바깥먼바다에 풍랑주의보가 발효 중이며, 내륙 지역(한파·호우·대설·건조)은 현재 발효된 특보 없이 대체로 맑은 날씨를 보이고 있습니다.',
         source: '기상청 · 부산 안전 ON',
         sourceUrl: 'https://www.weather.go.kr/w/weather/warning/status.do',
-        publishedAt: '11월 12일 09:00',
+        publishedAt: '12월 3일 09:00',
         actionGuide: '해상 조업 선박과 낚시객은 기상 정보를 수시로 확인하고, 방파제 및 갯바위 출입 시 안전사고에 유의하시기 바랍니다.',
-        content: '부산지방기상청과 부산광역시 재난안전대책본부는 11월 10일 발효된 남해동부바깥먼바다 풍랑주의보가 이어지고 있다고 밝혔습니다. 부산 육상 구역은 현재 호우·강풍 등 별도 특보가 없는 안정 상태이나, 먼바다 물결이 높게 일고 있어 항해 및 조업 선박의 각별한 주의가 필요합니다.'
+        content: '부산지방기상청과 부산광역시 재난안전대책본부는 남해동부바깥먼바다 풍랑주의보가 이어지고 있다고 밝혔습니다. 부산 육상 구역은 현재 호우·강풍 등 별도 특보가 없는 안정 상태이나, 먼바다 물결이 높게 일고 있어 항해 및 조업 선박의 각별한 주의가 필요합니다.'
       },
       {
         id: 'dis-2',
         type: 'disaster',
-        date: '2026-11-12',
-        dateLabel: '11월 12일 (오늘)',
+        date: '2026-12-03',
+        dateLabel: '12월 3일 (오늘)',
         severity: '주의',
         category: '산불/건조예방',
         district: '금정구 · 해운대구 · 기장군',
-        title: '부산 주요 산림 일대 가을철 산불조심기간 비상근무 가동… 입산객 화기 소지 금지',
-        summary: '부산시와 16개 구·군이 가을철 산불조심기간을 맞아 금정산·장산·백양산 등 주요 등산로 입구 감시초소를 확대 운영하고 산림 인접지 소각 행위 집중 단속에 나섰습니다.',
+        title: '부산 주요 산림 일대 동절기 산불방지 비상근무 가동… 입산객 화기 소지 금지',
+        summary: '부산시와 16개 구·군이 건조한 날씨와 등산객 안전을 위해 금정산·장산·백양산 등 주요 등산로 입구 감시초소를 확대 운영하고 산림 인접지 소각 행위 집중 단속에 나섰습니다.',
         source: '부산광역시 산불방지대책본부',
         sourceUrl: 'https://www.busan.go.kr/safety/index',
-        publishedAt: '11월 12일 08:30',
+        publishedAt: '12월 3일 08:30',
         actionGuide: '입산 시 라이터·버너 등 인화물질 소지를 삼가고, 산림 인접 지역에서 논·밭두렁 및 쓰레기 불법 소각을 절대 하지 마시기 바랍니다.',
-        content: '부산광역시 산불방지대책본부는 맑고 일교차가 큰 가을 날씨가 이어짐에 따라 주요 산림 및 등산로에 산불감시원을 집중 배치했습니다. 입산통제구역 출입 및 산림 내 흡연·취사 행위 적발 시 관련 법령에 따라 엄중 과태료가 부과됩니다.'
+        content: '부산광역시 산불방지대책본부는 맑고 일교차가 큰 날씨가 이어짐에 따라 주요 산림 및 등산로에 산불감시원을 집중 배치했습니다. 입산통제구역 출입 및 산림 내 흡연·취사 행위 적발 시 관련 법령에 따라 엄중 과태료가 부과됩니다.'
       },
       {
         id: 'dis-3',
         type: 'disaster',
-        date: '2026-11-11',
-        dateLabel: '11월 11일 (어제)',
+        date: '2026-12-02',
+        dateLabel: '12월 2일 (어제)',
         severity: '안내',
         category: '안전점검/단속',
         district: '부산 전역 · 주요 고속도로',
-        title: '부산 시내 다중이용시설 화재안전조사 공개 및 고속도로 화물차 집중단속 돌입',
-        summary: '부산시가 11월 화재안전조사 대상을 사전 공개한 데 이어, 경찰청이 11일부터 한 달간 경부·남해선 등 주요 고속도로 화물차 과속 및 법규위반 집중단속에 들어갔습니다.',
+        title: '부산 시내 다중이용시설 화재안전조사 및 고속도로 화물차 집중단속 병행',
+        summary: '부산시가 겨울철 난방기기 사용 증가에 대비해 화재안전조사를 추진하고, 경찰청이 경부·남해선 등 주요 고속도로 화물차 과속 및 법규위반 집중단속을 이어가고 있습니다.',
         source: '부산광역시 · 부산경찰청',
         sourceUrl: 'https://www.busan.go.kr/safety/index',
-        publishedAt: '11월 11일 14:00',
+        publishedAt: '12월 2일 14:00',
         actionGuide: '겨울철 난방기구 사용 증가에 대비해 다중이용시설 비상구 및 소방시설 작동 상태를 점검하고, 고속도로 주행 시 안전거리를 확보하세요.',
-        content: '부산광역시는 대형 화재 예방을 위해 피난·방화시설 유지관리 및 소방시설 폐쇄 여부를 점검하는 11월 화재안전조사 대상을 사전 공개했습니다. 아울러 경찰은 최근 고속도로 사고 증가에 따라 11월 11일부터 12월 10일까지 화물차 지정차로 위반 및 과속 집중단속을 실시합니다.'
+        content: '부산광역시는 대형 화재 예방을 위해 피난·방화시설 유지관리 및 소방시설 폐쇄 여부를 점검하는 화재안전조사를 진행 중입니다. 아울러 경찰은 고속도로 사고 예방을 위해 화물차 지정차로 위반 및 과속 집중단속을 실시합니다.'
       },
       {
         id: 'dis-4',
         type: 'disaster',
-        date: '2026-11-10',
-        dateLabel: '11월 10일 (그제)',
+        date: '2026-12-02',
+        dateLabel: '12월 2일 (어제)',
         severity: '경계',
         category: '도로통제/돌발',
         district: '사상구 · 부산진구 · 기장군',
-        title: '동서고가로·황령대로 야간 차로 통제 및 부산외곽순환선 철마1터널 장애물 주의',
-        summary: '10일 저녁 동서고가로(낙동램프~서부산낙동강교) 및 남해2지선(가야대로~낙동대교) 야간 도로 작업과 부산외곽순환고속도로 철마1터널 일대 장애물로 부분 차로 통제가 시행됐습니다.',
+        title: '동서고가로·황령대로 야간 차로 통제 및 부산외곽순환선 터널 안전관리',
+        summary: '동서고가로와 남해2지선 야간 도로 유지보수 작업과 주요 터널 구간 차량 통제·감속 안내가 시행되고 있어 운전자 주의가 필요합니다.',
         source: '부산 안전 ON · 한국도로공사',
         sourceUrl: 'https://www.roadplus.co.kr',
-        publishedAt: '11월 10일 21:19',
+        publishedAt: '12월 2일 21:19',
         actionGuide: '야간 및 출퇴근 시간대 동서고가로와 황령터널 방면 진입 차량은 차로 축소 구간에서 감속 운행하시기 바랍니다.',
-        content: '부산 안전 ON 교통돌발 정보에 따르면 11월 10일 오후부터 야간 사이 황령대로 문전교차로~황령터널 구간 1차로 통제, 동서고가로 시외곽 방향 1차로 작업 통제, 부산외곽순환선 철마1터널 기점 방향 2차로 장애물 처리 등 주요 간선도로 통제가 잇따랐습니다.'
+        content: '부산 안전 ON 교통돌발 정보에 따르면 황령대로 문전교차로~황령터널 구간, 동서고가로 시외곽 방향 작업 구간, 부산외곽순환선 일대 등 주요 간선도로 유지보수 및 안전관리가 진행되고 있습니다.'
       },
       {
         id: 'dis-5',
         type: 'disaster',
-        date: '2026-11-10',
-        dateLabel: '11월 10일 (그제)',
+        date: '2026-12-01',
+        dateLabel: '12월 1일 (그제)',
         severity: '안내',
         category: '기상전망/해양',
         district: '부산 연안 · 영도구 · 해운대구',
@@ -680,15 +700,15 @@
         summary: '부산지방기상청은 남해동부먼바다 풍랑특보의 영향으로 당분간 부산 해안가에 너울에 의한 높은 물결이 백사장으로 강하게 밀려올 수 있다며 주의를 당부했습니다.',
         source: '부산지방기상청',
         sourceUrl: 'https://www.weather.go.kr/w/index.do',
-        publishedAt: '11월 10일 16:30',
+        publishedAt: '12월 1일 16:30',
         actionGuide: '해안가 산책로 및 방파제 출입을 자제하고, 해안 저지대 주차 차량은 안전한 곳으로 이동하시기 바랍니다.',
         content: '부산지방기상청 예보에 따르면 먼바다에서 형성된 너울이 해안으로 유입되면서 갯바위나 방파제를 넘는 곳이 있겠습니다. 해상 안전사고 예방을 위해 기상특보 해제 시까지 해안가 접근을 자제해야 합니다.'
       },
       {
         id: 'dis-6',
         type: 'disaster',
-        date: '2026-11-10',
-        dateLabel: '11월 10일 (그제)',
+        date: '2026-12-01',
+        dateLabel: '12월 1일 (그제)',
         severity: '안내',
         category: '기반시설/급수',
         district: '사하구 · 강서구 일원',
@@ -696,7 +716,7 @@
         summary: '부산시 상수도사업본부는 동절기 단수·동파 사고 예방을 위해 사하·강서 권역 주요 배수지 유입 관로 야간 점검을 실시했으며, 전 구역 정상 급수가 유지되고 있습니다.',
         source: '부산광역시 상수도사업본부',
         sourceUrl: 'https://www.busan.go.kr/water/index',
-        publishedAt: '11월 10일 11:00',
+        publishedAt: '12월 1일 11:00',
         actionGuide: '일부 고지대 세대에서 일시적 수압 변동이 있을 경우 수돗물을 잠시 흘려보낸 뒤 사용하시기 바랍니다.',
         content: '부산시 상수도사업본부는 겨울철 한파 대비 급수시설 특별점검의 일환으로 주요 관로 및 가압장 설비 점검을 마쳤으며, 시민 불편 없이 정상 수압으로 수돗물이 공급되고 있다고 밝혔습니다.'
       }
@@ -707,24 +727,24 @@
       {
         id: 'pr-1',
         type: 'disaster',
-        date: '2026-11-12',
-        dateLabel: '11월 12일 (오늘)',
+        date: '2026-12-03',
+        dateLabel: '12월 3일 (오늘)',
         severity: '주의',
         category: '언론보도 · 해상특보',
         district: '부산 앞바다 · 남해동부',
-        title: '[보도] 남해동부바깥먼바다 풍랑주의보 사흘째… 부산 해경, 연안 안전순찰 강화',
+        title: '[보도] 남해동부바깥먼바다 풍랑주의보 지속… 부산 해경, 연안 안전순찰 강화',
         summary: '남해동부바깥먼바다에 풍랑주의보가 이어지면서 부산해양경찰서가 방파제와 갯바위 등 연안 위험구역 순찰을 강화하고 조업 어선에 안전운항을 당부했습니다.',
         source: '부산일보 · 부산해양경찰서',
         sourceUrl: 'https://www.busan.com',
-        publishedAt: '11월 12일 10:15',
+        publishedAt: '12월 3일 10:15',
         actionGuide: '기상특보 발효 중에는 방파제 및 갯바위 출입을 자제하고 구명조끼 착용 등 해상 안전수칙을 준수해 주세요.',
-        content: '부산해양경찰서와 기상청 발표에 따르면 남해동부바깥먼바다에 초속 10~16m의 강한 바람과 최고 3.5m의 높은 물결이 일고 있습니다. 해경은 파출소별 연안 순찰을 강화해 낚시객과 행락객의 위험구역 출입을 통제하고 있습니다.'
+        content: '부산해양경찰서와 기상청 발표에 따르면 남해동부바깥먼바다에 강한 바람과 높은 물결이 일고 있습니다. 해경은 파출소별 연안 순찰을 강화해 낚시객과 행락객의 위험구역 출입을 통제하고 있습니다.'
       },
       {
         id: 'pr-2',
         type: 'disaster',
-        date: '2026-11-12',
-        dateLabel: '11월 12일 (오늘)',
+        date: '2026-12-03',
+        dateLabel: '12월 3일 (오늘)',
         severity: '안내',
         category: '보도자료 · 재난대응',
         district: '부산 전역',
@@ -732,15 +752,15 @@
         summary: '부산시가 본격적인 겨울철 자연재난 대책기간을 앞두고 제설장비 전진 배치, 한파 쉼터 운영, 취약계층 보호 대책을 점검하는 관계기관 합동회의를 열었습니다.',
         source: '부산광역시 시민안전실',
         sourceUrl: 'https://www.busan.go.kr/nbtnews',
-        publishedAt: '11월 12일 09:30',
+        publishedAt: '12월 3일 09:30',
         actionGuide: '겨울철 한파·대설 특보 발효 시 내 집 앞 눈 치우기 및 수도계량기 보온 조치에 적극 동참해 주시기 바랍니다.',
         content: '부산광역시 시민안전실은 16개 구·군 및 부산경찰청, 부산소방재난본부, 기상청 등 유관기관과 함께 겨울철 자연재난 대비태세 점검회의를 개최하고 결빙 취약구간 자동염수분사장치 가동 상태를 확인했습니다.'
       },
       {
         id: 'pr-3',
         type: 'disaster',
-        date: '2026-11-11',
-        dateLabel: '11월 11일 (어제)',
+        date: '2026-12-02',
+        dateLabel: '12월 2일 (어제)',
         severity: '안내',
         category: '언론보도 · 소방안전',
         district: '부산 전역 · 전통시장',
@@ -748,15 +768,15 @@
         summary: '부산소방재난본부가 난방기기 사용이 늘어나는 동절기를 맞아 관내 전통시장과 노후 공동주택을 대상으로 전기·가스 안전점검 및 단독경보형 감지기 보급을 확대합니다.',
         source: '국제신문 · 부산소방재난본부',
         sourceUrl: 'https://www.kookje.co.kr',
-        publishedAt: '11월 11일 16:40',
+        publishedAt: '12월 2일 16:40',
         actionGuide: '문어발식 콘센트 사용을 자제하고 외출 시 전열기구 전원을 반드시 차단해 화재를 예방하시기 바랍니다.',
-        content: '부산소방재난본부는 최근 주거시설 화재에서 단독경보형 감지기가 인명피해를 막는 데 큰 역할을 한 점을 강조하며, 취약계층 가구 주택용 소방시설 무상 보급과 전통시장 야간 순찰을 강화할 계획입니다.'
+        content: '부산소방재난본부는 주거시설 화재에서 단독경보형 감지기가 인명피해를 막는 데 큰 역할을 한 점을 강조하며, 취약계층 가구 주택용 소방시설 무상 보급과 전통시장 야간 순찰을 강화할 계획입니다.'
       },
       {
         id: 'pr-4',
         type: 'disaster',
-        date: '2026-11-11',
-        dateLabel: '11월 11일 (어제)',
+        date: '2026-12-02',
+        dateLabel: '12월 2일 (어제)',
         severity: '경계',
         category: '언론보도 · 교통안전',
         district: '경부선 · 남해선 · 외곽순환선',
@@ -764,31 +784,31 @@
         summary: '경찰과 한국도로공사가 대형 교통사고 예방을 위해 경부고속도로와 남해고속도로, 부산외곽순환고속도로 주요 구간에서 화물차 지정차로 위반과 과속 집중단속에 나섰습니다.',
         source: '연합뉴스 · 한국도로공사',
         sourceUrl: 'https://www.yna.co.kr',
-        publishedAt: '11월 11일 11:20',
+        publishedAt: '12월 2일 11:20',
         actionGuide: '고속도로 주행 시 화물차와 충분한 안전거리를 확보하고 졸음운전 예방을 위해 졸음쉼터를 이용해 주세요.',
-        content: '부산경찰청 고속도로순찰대와 한국도로공사 부산경남본부는 11일부터 한 달간 암행순찰차와 드론을 투입해 화물차 정비불량, 적재불량, 지정차로 위반 행위를 집중 단속한다고 밝혔습니다.'
+        content: '부산경찰청 고속도로순찰대와 한국도로공사 부산경남본부는 암행순찰차와 드론을 투입해 화물차 정비불량, 적재불량, 지정차로 위반 행위를 집중 단속한다고 밝혔습니다.'
       },
       {
         id: 'pr-5',
         type: 'disaster',
-        date: '2026-11-10',
-        dateLabel: '11월 10일 (그제)',
+        date: '2026-12-01',
+        dateLabel: '12월 1일 (그제)',
         severity: '안내',
         category: '보도자료 · 산불예방',
         district: '금정구 · 기장군 · 사상구',
-        title: '[보도자료] 부산시, 가을철 산불조심기간 산불방지대책본부 본격 가동',
-        summary: '부산시가 건조한 가을 날씨에 따른 산불 발생을 원천 차단하기 위해 시 본청과 16개 구·군에 산불방지대책본부를 설치하고 산불진화헬기 대기 태세에 돌입했습니다.',
+        title: '[보도자료] 부산시, 산불방지대책본부 가동 및 등산로 화기 단속 강화',
+        summary: '부산시가 건조한 날씨에 따른 산불 발생을 원천 차단하기 위해 시 본청과 16개 구·군에 산불방지대책본부를 운영하고 산불진화헬기 대기 태세에 돌입했습니다.',
         source: '부산광역시 푸른도시국',
         sourceUrl: 'https://www.busan.go.kr/nbtnews',
-        publishedAt: '11월 10일 15:00',
+        publishedAt: '12월 1일 15:00',
         actionGuide: '산림 인접 100m 이내 지역에서 논·밭두렁 태우기 및 쓰레기 소각 행위는 엄격히 금지됩니다.',
-        content: '부산광역시는 입산객이 증가하는 가을철을 맞아 주요 등산로 입구에서 인화물질 수거함을 운영하고, 무인감시카메라와 산불감시원을 활용해 실시간 감시체계를 유지합니다.'
+        content: '부산광역시는 입산객이 찾는 주요 등산로 입구에서 인화물질 수거함을 운영하고, 무인감시카메라와 산불감시원을 활용해 실시간 감시체계를 유지합니다.'
       },
       {
         id: 'pr-6',
         type: 'disaster',
-        date: '2026-11-10',
-        dateLabel: '11월 10일 (그제)',
+        date: '2026-12-01',
+        dateLabel: '12월 1일 (그제)',
         severity: '안내',
         category: '언론보도 · 시설안전',
         district: '동구 · 중구 · 영도구',
@@ -796,15 +816,15 @@
         summary: '부산항만공사가 북항 재개발 구역 및 주요 부두 시설물을 대상으로 강풍·풍랑 대비 계류시설 결속 상태와 건설현장 안전난간 등을 일제 점검했습니다.',
         source: 'KNN · 부산항만공사',
         sourceUrl: 'https://news.knn.co.kr',
-        publishedAt: '11월 10일 10:10',
+        publishedAt: '12월 1일 10:10',
         actionGuide: '항만 및 부두 인근 통행 시 강풍에 의한 낙하물과 작업 구간 안전통제 안내에 협조해 주시기 바랍니다.',
         content: '부산항만공사는 해상 기상 악화와 동절기 안전사고에 대비해 항만 하역장비 고정 상태와 배수로 정비 현황을 점검하고, 비상연락망 정비를 완료했다고 전했습니다.'
       },
       {
         id: 'pr-7',
         type: 'disaster',
-        date: '2026-11-12',
-        dateLabel: '11월 12일 (오늘)',
+        date: '2026-12-03',
+        dateLabel: '12월 3일 (오늘)',
         severity: '주의',
         category: '언론보도 · 해양안전',
         district: '영도구 · 남구 · 서구',
@@ -812,25 +832,25 @@
         summary: '남해동부먼바다 풍랑특보 영향으로 부산 남부 연안에 너울성 파도가 유입되면서 영도구와 서구가 해안 산책로 및 방파제 출입 통제선을 일제 점검했습니다.',
         source: 'KBS부산 · 영도구청',
         sourceUrl: 'https://news.kbs.co.kr',
-        publishedAt: '11월 12일 11:05',
+        publishedAt: '12월 3일 11:05',
         actionGuide: '너울성 파도는 예고 없이 방파제를 덮칠 수 있으므로 해안가 접근을 삼가주시기 바랍니다.',
         content: '영도구청과 서구청은 풍랑주의보 발효 이후 태종대 감지해변과 송도 해안산책로 일대 안전펜스와 구명함 상태를 긴급 점검하고 현장 계도 인력을 배치했습니다.'
       },
       {
         id: 'pr-8',
         type: 'disaster',
-        date: '2026-11-11',
-        dateLabel: '11월 11일 (어제)',
+        date: '2026-12-02',
+        dateLabel: '12월 2일 (어제)',
         severity: '안내',
         category: '언론보도 · 지반안전',
         district: '사상구 · 동래구 · 연제구',
         title: '[보도] 부산시, 도심 노후 하수관로·지반침하(싱크홀) 우려 구간 지표투과레이더(GPR) 정밀 탐사',
-        summary: '부산시가 도심 도로 땅꺼짐 사고 예방을 위해 대형 굴착공사장 주변과 노후 하수관로 매설 구간 120km에 대한 GPR 정밀 탐사를 확대 실시합니다.',
+        summary: '부산시가 도심 도로 땅꺼짐 사고 예방을 위해 대형 굴착공사장 주변과 노후 하수관로 매설 구간에 대한 GPR 정밀 탐사를 확대 실시합니다.',
         source: 'MBC부산 · 부산광역시',
         sourceUrl: 'https://busanmbc.co.kr',
-        publishedAt: '11월 11일 15:20',
+        publishedAt: '12월 2일 15:20',
         actionGuide: '도로 균열이나 침하 징후 발견 시 즉시 부산시 안전신문고 또는 120 콜센터로 신고해 주세요.',
-        content: '부산광역시는 최근 도심 지반침하 우려가 커짐에 따라 지하철·대형 공사장 인접 도로와 상습 침수 구역을 중심으로 지표투과레이더 탐사를 진행하고 공동 발견 시 즉시 복구할 계획입니다.'
+        content: '부산광역시는 도심 지반침하 우려가 커짐에 따라 지하철·대형 공사장 인접 도로와 상습 침수 구역을 중심으로 지표투과레이더 탐사를 진행하고 공동 발견 시 즉시 복구할 계획입니다.'
       }
     ];
 
@@ -865,13 +885,13 @@
         headerTextClass: 'text-rose-300',
         portalName: '부산 안전 ON 포털',
         portalUrl: 'https://www.busan.go.kr/safety/index',
-        officialSummary: '가을철 산불조심기간 비상근무 가동 · 11월 다중이용시설 화재안전조사 대상 공개',
+        officialSummary: '산불방지 비상근무 가동 · 다중이용시설 화재안전조사 및 겨울철 안전대책 추진',
         defaultItems: [
           {
             id: 'pub-city-1',
             source: '부산광역시',
             district: '부산 16개 구·군',
-            title: '가을철 산불조심기간 주요 등산로 감시초소 및 화기 소지 단속 운영',
+            title: '주요 등산로 감시초소 및 산불방지대책본부 운영',
             publishedAt: '부산시 재난안전대책본부'
           }
         ]
@@ -898,97 +918,137 @@
       }
     ];
 
+    // --- 언론사별 재난·안전 보도자료 그룹 정의 ---
+    const MEDIA_OUTLET_GROUPS = [
+      {
+        key: 'LOCAL_PAPER',
+        outletName: '부산일보 · 국제신문',
+        badgeText: '지역 일간지',
+        badgeClass: 'bg-amber-500 text-slate-950',
+        borderClass: 'border-amber-500/40',
+        headerTextClass: 'text-amber-300',
+        portalName: '부산일보 재난·사회면',
+        portalUrl: 'https://www.busan.com',
+        description: '부산 지역 연안 특보·소방안전·지자체 재난대응 기획 및 현장 보도',
+        matchRegex: /(부산일보|국제신문)/
+      },
+      {
+        key: 'BROADCAST',
+        outletName: 'KBS부산 · MBC부산 · KNN',
+        badgeText: '지상파 방송',
+        badgeClass: 'bg-emerald-600 text-white',
+        borderClass: 'border-emerald-500/40',
+        headerTextClass: 'text-emerald-300',
+        portalName: 'KNN 부산경남 뉴스',
+        portalUrl: 'https://news.knn.co.kr',
+        description: '항만·해안 너울 경계 및 도심 지반침하·안전점검 방송 리포트',
+        matchRegex: /(KBS|MBC|KNN|YTN|SBS)/
+      },
+      {
+        key: 'WIRE_OFFICIAL',
+        outletName: '연합뉴스 · 통신 · 시정보도자료',
+        badgeText: '통신사 · 보도자료',
+        badgeClass: 'bg-indigo-600 text-white',
+        borderClass: 'border-indigo-500/40',
+        headerTextClass: 'text-indigo-300',
+        portalName: '부산시 통합 보도자료',
+        portalUrl: 'https://www.busan.go.kr/nbtnews',
+        description: '고속도로 단속·산불방지·겨울철 자연재난 대비 지자체 공식 보도자료',
+        matchRegex: /(연합뉴스|뉴스1|뉴시스|시민안전실|푸른도시국|보도자료)/
+      }
+    ];
+
     // --- 부산 지역 사건·사고 기사 데이터 ---
     let INCIDENT_ARTICLES = [
       {
         id: 'inc-1',
         type: 'incident',
-        date: '2026-11-11',
-        dateLabel: '11월 11일 (어제)',
+        date: '2026-12-02',
+        dateLabel: '12월 2일 (어제)',
         category: '화재',
         district: '북구',
         title: '부산 북구 다가구주택 지하층서 불… 화재경보기 울려 주민 6명 긴급 대피',
         summary: '부산 북구의 한 다가구주택 지하에서 화재가 발생했으나 건물 내 주민 6명이 화재경보기 소리와 연기를 인지하고 신속히 대피해 인명피해는 발생하지 않았습니다.',
         source: '부산소방재난본부',
         sourceUrl: 'https://119.busan.go.kr',
-        publishedAt: '11월 11일 저녁',
+        publishedAt: '12월 2일 저녁',
         status: '진화 완료 · 인명피해 없음',
-        content: '부산소방재난본부에 따르면 11일 북구 소재 다가구주택 지하층에서 불이 나 출동한 소방대에 의해 진화됐습니다. 화재경보기가 정상 작동해 거주자 6명이 자력으로 대피했으며, 소방당국은 주방 소형 가전제품의 전기적 요인으로 불이 시작된 것으로 보고 정확한 원인을 조사 중입니다.'
+        content: '부산소방재난본부에 따르면 북구 소재 다가구주택 지하층에서 불이 나 출동한 소방대에 의해 진화됐습니다. 화재경보기가 정상 작동해 거주자 6명이 자력으로 대피했으며, 소방당국은 주방 소형 가전제품의 전기적 요인으로 불이 시작된 것으로 보고 정확한 원인을 조사 중입니다.'
       },
       {
         id: 'inc-2',
         type: 'incident',
-        date: '2026-11-11',
-        dateLabel: '11월 11일 (어제)',
+        date: '2026-12-02',
+        dateLabel: '12월 2일 (어제)',
         category: '교통사고',
-        district: '부산 시내',
+        district: '부산진구',
         title: '음주운전 차량 추돌 충격에 밀려난 승용차 편의점 덮쳐… 1명 중상·6명 경상',
         summary: '부산 도심 도로에서 음주운전 차량이 앞서가던 승용차를 들이받으면서 사고 충격으로 밀려난 차량이 인근 편의점으로 돌진해 7명이 다쳤습니다.',
         source: '국제신문',
         sourceUrl: 'https://www.kookje.co.kr',
-        publishedAt: '11월 11일',
+        publishedAt: '12월 2일',
         status: '부상자 이송 · 경찰 수사 중',
         content: '경찰에 따르면 음주 상태로 운전하던 차량이 선행 승용차를 추돌했고, 밀려난 승용차가 도로변 편의점 유리창을 뚫고 돌진했습니다. 이 사고로 1명이 중상을 입고 6명이 경상을 입어 병원으로 이송됐으며, 경찰은 음주운전자를 입건해 정확한 사고 경위를 조사하고 있습니다.'
       },
       {
         id: 'inc-3',
         type: 'incident',
-        date: '2026-11-12',
-        dateLabel: '11월 12일 (오늘)',
+        date: '2026-12-03',
+        dateLabel: '12월 3일 (오늘)',
         category: '법원/치안',
         district: '연제구 (부산고법)',
         title: '부산고법, 직원 화장실 불법촬영 전직 우체국 사무장 항소심도 "해임 정당"',
         summary: '부산고등법원 제5행정부는 직장 내 여자화장실 천장에 불법촬영 카메라를 설치해 해임된 전직 우체국 사무장이 제기한 해임처분 취소 소송 항소심에서 원고 패소 판결을 유지했습니다.',
         source: '연합뉴스 · 동아일보',
         sourceUrl: 'https://www.yna.co.kr',
-        publishedAt: '11월 12일 오전',
+        publishedAt: '12월 3일 오전',
         status: '항소 기각 판결',
-        content: '12일 법조계에 따르면 부산고법 제5행정부는 전직 우체국 사무장 A씨가 부산지방우정청장을 상대로 낸 해임처분 취소 소송 항소심에서 1심과 마찬가지로 원고의 청구를 기각하며 공직 기강 확립을 위한 해임 처분이 정당하다고 판시했습니다.'
+        content: '법조계에 따르면 부산고법 제5행정부는 전직 우체국 사무장 A씨가 부산지방우정청장을 상대로 낸 해임처분 취소 소송 항소심에서 1심과 마찬가지로 원고의 청구를 기각하며 공직 기강 확립을 위한 해임 처분이 정당하다고 판시했습니다.'
       },
       {
         id: 'inc-4',
         type: 'incident',
-        date: '2026-11-10',
-        dateLabel: '11월 10일 (그제)',
+        date: '2026-12-01',
+        dateLabel: '12월 1일 (그제)',
         category: '산업재해',
         district: '강서구 미음동',
         title: '부산 강서구 미음동 금속제조 공장서 1톤 철판 추락… 용접 작업 40대 숨져',
-        summary: '10일 오전 8시 43분경 부산 강서구 미음동 한 금속제품 제조 공장에서 용접 작업을 하던 40대 근로자가 머리 위로 떨어진 1톤 무게의 철판에 맞아 숨졌습니다.',
+        summary: '부산 강서구 미음동 한 금속제품 제조 공장에서 용접 작업을 하던 40대 근로자가 머리 위로 떨어진 1톤 무게의 철판에 맞아 숨졌습니다.',
         source: '뉴스1 · 부산경찰청',
         sourceUrl: 'https://www.news1.kr',
-        publishedAt: '11월 10일 08:43',
+        publishedAt: '12월 1일 08:43',
         status: '중대재해 조사 중',
-        content: '부산경찰청과 부산소방재난본부에 따르면 10일 오전 강서구 미음동 공장에서 작업 중이던 41세 근로자 A씨 위로 1톤가량의 철판이 낙하하는 사고가 발생했습니다. 경찰과 고용노동부는 현장 안전수칙 준수 여부와 정확한 사고 원인을 조사하고 있습니다.'
+        content: '부산경찰청과 부산소방재난본부에 따르면 강서구 미음동 공장에서 작업 중이던 41세 근로자 A씨 위로 1톤가량의 철판이 낙하하는 사고가 발생했습니다. 경찰과 고용노동부는 현장 안전수칙 준수 여부와 정확한 사고 원인을 조사하고 있습니다.'
       },
       {
         id: 'inc-5',
         type: 'incident',
-        date: '2026-11-12',
-        dateLabel: '11월 12일 (오늘)',
+        date: '2026-12-03',
+        dateLabel: '12월 3일 (오늘)',
         category: '해상사고',
         district: '영도구 남항 앞바다',
         title: '영도 남항 앞바다서 20톤급 예인선 기관 고장 표류… 해경 경비정 긴급 예인',
-        summary: '12일 오전 7시 20분경 부산 영도구 남항 인근 해상에서 항해 중이던 20톤급 예인선이 기관 고장으로 표류하다 신고를 받고 출동한 부산해경 경비정에 의해 안전 해역으로 예인됐습니다.',
+        summary: '부산 영도구 남항 인근 해상에서 항해 중이던 20톤급 예인선이 기관 고장으로 표류하다 신고를 받고 출동한 부산해경 경비정에 의해 안전 해역으로 예인됐습니다.',
         source: '부산해양경찰서 · KNN',
         sourceUrl: 'https://news.knn.co.kr',
-        publishedAt: '11월 12일 07:45',
+        publishedAt: '12월 3일 07:45',
         status: '승선원 3명 전원 구조 · 예인 완료',
-        content: '부산해양경찰서는 12일 오전 영도 남항 인근 해상에서 추진기 이상으로 운항이 불가해진 예인선에서 구조 요청을 접수하고 연안구조정과 경비정을 급파했습니다. 당시 먼바다 풍랑특보 영향으로 너울이 일고 있었으나 신속한 예인 조치로 2차 충돌이나 해양오염 피해 없이 마무리됐습니다.'
+        content: '부산해양경찰서는 영도 남항 인근 해상에서 추진기 이상으로 운항이 불가해진 예인선에서 구조 요청을 접수하고 연안구조정과 경비정을 급파했습니다. 신속한 예인 조치로 2차 충돌이나 해양오염 피해 없이 마무리됐습니다.'
       },
       {
         id: 'inc-6',
         type: 'incident',
-        date: '2026-11-12',
-        dateLabel: '11월 12일 (오늘)',
+        date: '2026-12-03',
+        dateLabel: '12월 3일 (오늘)',
         category: '교통사고',
         district: '사상구 감전동 (동서고가로)',
-        title: '출근길 동서고가로 시내 방향 3중 추돌사고… 2명 경상·1시간가량 극심한 정체',
-        summary: '12일 오전 8시 15분경 부산 사상구 동서고가로 시내 방향 감전램프 인근에서 승용차와 1톤 화물차 등 차량 3대가 잇따라 추돌해 운전자 2명이 경상을 입고 일대 출근길 정체가 빚어졌습니다.',
+        title: '출근길 동서고가로 시내 방향 3중 추돌사고… 2명 경상·1시간가량 정체',
+        summary: '부산 사상구 동서고가로 시내 방향 감전램프 인근에서 승용차와 1톤 화물차 등 차량 3대가 잇따라 추돌해 운전자 2명이 경상을 입고 일대 출근길 정체가 빚어졌습니다.',
         source: '부산경찰청 · 부산일보',
         sourceUrl: 'https://www.busan.com',
-        publishedAt: '11월 12일 08:50',
+        publishedAt: '12월 3일 08:50',
         status: '현장 수습 완료 · 정상 소통',
-        content: '부산경찰청 교통순찰대에 따르면 12일 오전 동서고가로 주례 방면으로 달리던 승용차가 정체 구간에서 속도를 줄이지 못해 앞선 화물차를 들이받으면서 연쇄 추돌이 발생했습니다. 사고 처리 과정에서 1개 차로가 약 50분간 통제됐으며, 경찰은 블랙박스 영상을 토대로 정확한 과실 여부를 조사 중입니다.'
+        content: '부산경찰청 교통순찰대에 따르면 동서고가로 주례 방면으로 달리던 승용차가 정체 구간에서 속도를 줄이지 못해 앞선 화물차를 들이받으면서 연쇄 추돌이 발생했습니다. 경찰은 블랙박스 영상을 토대로 정확한 과실 여부를 조사 중입니다.'
       }
     ];
 
@@ -1006,6 +1066,7 @@
       bookmarkedIds: [],
       showBookmarksOnly: false,
       selectedDisasterCategory: 'ALL',
+      selectedMediaGroup: 'ALL',
       selectedArticle: null,
       draftArticleTarget: null,
       lastManualFetchTime: 0,
@@ -1165,29 +1226,6 @@
       };
     }
 
-    // --- 상단 특보 영역: 기상청 · 부산시 발표만 / 하단: 언론사별 보도 ---
-    const MEDIA_OUTLET_REGEX = /(부산일보|국제신문|KBS|MBC|KNN|연합뉴스|뉴스1|뉴시스|YTN|SBS|JTBC|CBS|노컷뉴스|한겨레|조선일보|중앙일보|동아일보|경향신문|매일신문|뉴스핌|[가-힣A-Za-z0-9]+(?:일보|신문|방송|뉴스))/;
-    const OFFICIAL_ORG_REGEX = /(기상청|방재기상|날씨누리|국가기상|부산\s*안전\s*ON|부산광역시|부산시|부산\s*시청|재난안전대책본부|시민안전실|산불방지대책본부|상수도사업본부|소방재난본부|소방서|소방청|해양경찰|해경|경찰청|경찰서|한국도로공사|도로공사|교통정보센터|항만공사|구청|군청|행정안전부|국민재난안전포털|산림청|국토교통부|해양수산부|환경부|수자원공사)/i;
-
-    function splitSourceParts(item) {
-      return String((item && item.source) || '')
-        .split(/[·,\/]/)
-        .map((t) => t.trim())
-        .filter(Boolean);
-    }
-
-    function getMediaOutletName(item) {
-      const parts = splitSourceParts(item);
-      const found = parts.find((part) => MEDIA_OUTLET_REGEX.test(part) && !OFFICIAL_ORG_REGEX.test(part));
-      return found || '';
-    }
-
-    // 기상청·방재기상·날씨누리·부산 안전 ON·부산광역시청 등 공공기관이 출처인지 판별
-    function isOfficialKmaOrBusan(item) {
-      if (getMediaOutletName(item)) return false;
-      return OFFICIAL_ORG_REGEX.test(String((item && item.source) || ''));
-    }
-
     function getInstitutionKeyForArticle(item) {
       const src = `${item.source || ''} ${item.category || ''} ${item.title || ''}`;
       if (/(기상청|풍랑|태풍|호우|강풍|대설|한파|폭염|건조|황사|지진|해일|너울|해양)/.test(src)) {
@@ -1197,6 +1235,13 @@
         return 'ROAD_FIRE';
       }
       return 'BUSAN_CITY';
+    }
+
+    function getMediaGroupKeyForArticle(item) {
+      const src = `${item.source || ''} ${item.category || ''} ${item.title || ''}`;
+      if (/(부산일보|국제신문)/.test(src)) return 'LOCAL_PAPER';
+      if (/(KBS|MBC|KNN|YTN|SBS)/.test(src)) return 'BROADCAST';
+      return 'WIRE_OFFICIAL';
     }
 
     function getSeverityStyle(severity) {
@@ -1255,7 +1300,7 @@
           },
           {
             tag: '기상 전망',
-            title: '주말 부산 앞바다 파고 전망 및 해상 특보 해제 시점 분석',
+            title: '부산 앞바다 파고 전망 및 해상 특보 해제 시점 분석',
             point: '부산지방기상청 예보관 인터뷰 및 기상 특보 추이 정리'
           }
         ];
@@ -1465,7 +1510,7 @@
             </div>
             <div>
               <h3 class="text-sm sm:text-base font-extrabold text-white">
-                30초 단신 기사 자동 작성 & 후속 아이템
+                30초 단신 기사 자동 작성 &amp; 후속 아이템
               </h3>
               <p class="text-[11px] text-slate-400">
                 기반 출처: ${escapeHtml(article.source)} · ${escapeHtml(article.district)}
@@ -1650,7 +1695,7 @@
       const link = document.createElement('a');
       const safeTitle = article.district.replace(/[^가-힣a-zA-Z0-9]/g, '_');
       link.href = url;
-      link.download = `Btv부산단신기사_${safeTitle}_${article.date || '20261112'}.doc`;
+      link.download = `Btv부산단신기사_${safeTitle}_${article.date || '20261203'}.doc`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -1770,68 +1815,6 @@
     }
 
     // 전체 UI 렌더링
-    // 언론사별 재해·재난 보도 리스트 (최하단)
-    function renderPressByOutlet() {
-      const grid = document.getElementById('press-by-outlet-grid');
-      const countEl = document.getElementById('press-outlet-count');
-      if (!grid) return;
-
-      const pressItems = filterArticles(
-        getCombinedDisasterAndPressArticles().filter((item) => getMediaOutletName(item))
-      );
-
-      const groups = new Map();
-      pressItems.forEach((item) => {
-        const outlet = getMediaOutletName(item);
-        if (!groups.has(outlet)) groups.set(outlet, []);
-        groups.get(outlet).push(item);
-      });
-
-      const sorted = Array.from(groups.entries()).sort(
-        (a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0], 'ko')
-      );
-
-      if (countEl) countEl.textContent = `${sorted.length}개 언론사 · ${pressItems.length}건`;
-
-      if (sorted.length === 0) {
-        grid.className = 'block';
-        grid.innerHTML = `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-8 text-center">
-            <p class="text-slate-300 font-bold text-sm">표시할 언론사 재해·재난 보도가 없습니다.</p>
-            <p class="text-slate-500 text-xs mt-1">검색어·지역 필터를 바꾸거나 잠시 후 다시 확인해 주세요.</p>
-          </div>`;
-        return;
-      }
-
-      grid.className = 'grid grid-cols-1 md:grid-cols-2 gap-4';
-      grid.innerHTML = sorted
-        .map(([outlet, items]) => `
-          <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
-            <div class="flex items-center justify-between px-4 py-3 bg-slate-800/60 border-b border-slate-800">
-              <span class="flex items-center space-x-2 text-sm font-extrabold text-amber-300">
-                <i data-lucide="newspaper" class="w-4 h-4"></i>
-                <span>${escapeHtml(outlet)}</span>
-              </span>
-              <span class="text-[11px] font-bold px-2 py-0.5 rounded-md bg-slate-900 text-slate-300 border border-slate-700">${items.length}건</span>
-            </div>
-            <ul class="divide-y divide-slate-800/80">
-              ${items
-                .map((item) => `
-                <li>
-                  <button type="button" onclick="openArticleModal('${item.id}')" class="w-full text-left px-4 py-3 hover:bg-slate-800/50 transition">
-                    <p class="text-sm font-bold text-slate-100 leading-snug">${escapeHtml(String(item.title || '').replace(/^\[[^\]]+\]\s*/, ''))}</p>
-                    <p class="mt-1 text-[11px] text-slate-400 flex items-center space-x-2">
-                      <span class="flex items-center"><i data-lucide="map-pin" class="w-3 h-3 mr-1"></i>${escapeHtml(item.district || '')}</span>
-                      <span class="flex items-center"><i data-lucide="clock" class="w-3 h-3 mr-1"></i>${escapeHtml(item.publishedAt || item.dateLabel || '')}</span>
-                    </p>
-                  </button>
-                </li>`)
-                .join('')}
-            </ul>
-          </div>`)
-        .join('');
-    }
-
     function renderAll() {
       const bookmarkBtn = document.getElementById('btn-toggle-bookmarks');
       document.getElementById('bookmark-count').textContent = state.bookmarkedIds.length;
@@ -1861,7 +1844,9 @@
       const hideNewsSections = isSat || isCctv;
       document.getElementById('search-filter-bar').classList.toggle('hidden', hideNewsSections);
       document.getElementById('disaster-category-section').classList.toggle('hidden', hideNewsSections);
-      document.getElementById('press-by-outlet-section').classList.toggle('hidden', state.activeTab !== 'disaster');
+      const mediaPressSec = document.getElementById('media-press-section');
+      if (mediaPressSec) mediaPressSec.classList.toggle('hidden', hideNewsSections);
+
       if (isSat) {
         loadSatelliteFrames(false);
       } else {
@@ -1885,9 +1870,7 @@
       }
 
       // 3. 재해·재난 카드 렌더링
-      // 상단 "실시간 재해·재난 특보"는 기상청·방재기상·날씨누리·부산 안전 ON·부산광역시청 등 공공기관 발표만 표출
-      const validDisasters = getCombinedDisasterAndPressArticles()
-        .filter(isOfficialKmaOrBusan);
+      const validDisasters = DISASTER_ARTICLES.filter(isStrictWeatherOrDisasterArticle);
 
       const advisoryInfo = extractOfficialWeatherAdvisory(
         validDisasters,
@@ -1918,7 +1901,7 @@
         disContainer.innerHTML = `
           <div class="bg-slate-900 border border-slate-800 rounded-2xl p-10 text-center space-y-1.5">
             <p class="text-slate-200 font-bold text-sm">
-              ${isFiltered ? '선택한 검색 조건에 해당하는 날씨·재해·재난 특보가 없습니다.' : '현재 기상청·부산시 등 공공기관이 발표한 재해·재난 특보가 없습니다.'}
+              ${isFiltered ? '선택한 검색 조건에 해당하는 날씨·재해·재난 특보가 없습니다.' : '현재 부산 지역에 발효된 기상특보 및 재해·재난 보도가 없습니다.'}
             </p>
             <p class="text-slate-400 text-xs">
               ${isFiltered ? '필터 조건을 초기화하거나 다른 지역을 선택해 보세요.' : '기상특보나 재난·안전 통제 소식이 접수되면 즉시 표출됩니다.'}
@@ -2021,8 +2004,6 @@
           })
           .join('');
       }
-
-      renderPressByOutlet();
 
       // 4. 사건·사고 리스트 렌더링
       const filteredIncidents = filterArticles(INCIDENT_ARTICLES);
@@ -2238,6 +2219,310 @@
         })
         .join('');
 
+      // 6. 최하단 언론사별 재난·안전 보도자료 렌더링
+      const validPressList = filterArticles(
+        PRESS_RELEASE_ARTICLES.filter(isStrictWeatherOrDisasterArticle)
+      );
+      const mediaBtnsContainer = document.getElementById('media-press-filter-buttons');
+      const mediaGrid = document.getElementById('media-press-grid');
+
+      if (mediaBtnsContainer && mediaGrid) {
+        const allMediaActive = state.selectedMediaGroup === 'ALL';
+        let mediaFilterHtml = `
+          <button
+            type="button"
+            onclick="setMediaGroupFilter('ALL')"
+            class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+              allMediaActive
+                ? 'bg-amber-500 text-slate-950 border-amber-400'
+                : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+            }"
+          >
+            전체 언론사 (${validPressList.length})
+          </button>
+        `;
+
+        MEDIA_OUTLET_GROUPS.forEach((mGrp) => {
+          const isActive = state.selectedMediaGroup === mGrp.key;
+          const cnt = validPressList.filter((item) => getMediaGroupKeyForArticle(item) === mGrp.key).length;
+          mediaFilterHtml += `
+            <button
+              type="button"
+              onclick="setMediaGroupFilter('${mGrp.key}')"
+              class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${
+                isActive
+                  ? 'bg-amber-500 text-slate-950 border-amber-400'
+                  : 'bg-slate-900 text-slate-300 border-slate-700 hover:bg-slate-800'
+              }"
+            >
+              ${escapeHtml(mGrp.outletName)} (${cnt})
+            </button>
+          `;
+        });
+        mediaBtnsContainer.innerHTML = mediaFilterHtml;
+
+        const visibleMediaGroups = MEDIA_OUTLET_GROUPS.filter(
+          (g) => state.selectedMediaGroup === 'ALL' || state.selectedMediaGroup === g.key
+        );
+
+        mediaGrid.className =
+          visibleMediaGroups.length === 1 ? 'grid grid-cols-1 gap-4' : 'grid grid-cols-1 md:grid-cols-3 gap-4';
+
+        mediaGrid.innerHTML = visibleMediaGroups
+          .map((group) => {
+            const matchedArticles = validPressList.filter(
+              (item) => getMediaGroupKeyForArticle(item) === group.key
+            );
+            const previewLimit = visibleMediaGroups.length === 1 ? 6 : 2;
+            return `
+              <div class="bg-slate-900/90 border ${group.borderClass} rounded-2xl p-4 flex flex-col justify-between space-y-3">
+                <div class="space-y-3">
+                  <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+                    <span class="text-sm font-extrabold ${group.headerTextClass} truncate">
+                      ${escapeHtml(group.outletName)}
+                    </span>
+                    <div class="flex items-center space-x-1.5 shrink-0">
+                      <span class="px-2 py-0.5 text-[10px] font-extrabold rounded-md ${group.badgeClass}">
+                        ${escapeHtml(group.badgeText)}
+                      </span>
+                      <button
+                        type="button"
+                        onclick="openMediaOutletModal('${group.key}')"
+                        class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 transition"
+                      >
+                        <span>더보기</span>
+                        <i data-lucide="chevron-right" class="w-3 h-3"></i>
+                      </button>
+                    </div>
+                  </div>
+
+                  <p class="text-[11px] text-slate-400 leading-relaxed">
+                    ${escapeHtml(group.description)}
+                  </p>
+
+                  ${
+                    matchedArticles.length === 0
+                      ? `<div class="p-4 rounded-xl bg-slate-950/70 border border-slate-800 text-center text-xs text-slate-500">
+                          선택한 검색 조건에 해당하는 보도가 없습니다.
+                        </div>`
+                      : `<ul class="space-y-2">
+                          ${matchedArticles
+                            .slice(0, previewLimit)
+                            .map((item) => {
+                              const isBookmarked = state.bookmarkedIds.includes(item.id);
+                              return `
+                                <li
+                                  onclick="openArticleModal('${item.id}')"
+                                  class="p-2.5 rounded-xl bg-slate-950/80 hover:bg-slate-800/80 cursor-pointer border border-slate-800/90 transition space-y-1.5"
+                                >
+                                  <div class="flex items-center justify-between gap-2 text-[11px] text-slate-400">
+                                    <span class="font-semibold text-slate-300 truncate">${escapeHtml(item.source)}</span>
+                                    <span class="shrink-0">${escapeHtml(item.publishedAt)}</span>
+                                  </div>
+                                  <p class="text-xs font-bold text-slate-100 leading-snug line-clamp-2">
+                                    ${escapeHtml(item.title)}
+                                  </p>
+                                  <div class="flex items-center justify-between pt-1">
+                                    <span class="text-[10px] text-slate-400 truncate">${escapeHtml(item.district)}</span>
+                                    <div class="flex items-center space-x-1">
+                                      <button
+                                        type="button"
+                                        onclick="event.stopPropagation(); toggleBookmark('${item.id}')"
+                                        class="p-1 rounded border transition ${
+                                          isBookmarked
+                                            ? 'bg-amber-500/20 border-amber-500 text-amber-400'
+                                            : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                                        }"
+                                        title="기사 저장"
+                                      >
+                                        <i data-lucide="bookmark" class="w-3 h-3"></i>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onclick="event.stopPropagation(); openDraftModal('${item.id}')"
+                                        class="px-2 py-0.5 rounded bg-emerald-600/90 hover:bg-emerald-500 text-white text-[10px] font-bold transition"
+                                      >
+                                        기사작성
+                                      </button>
+                                    </div>
+                                  </div>
+                                </li>
+                              `;
+                            })
+                            .join('')}
+                        </ul>`
+                  }
+                </div>
+
+                <div class="pt-2 border-t border-slate-800/80 flex items-center justify-between">
+                  <span class="text-[11px] text-slate-500">보도자료 (${matchedArticles.length}건)</span>
+                  <div class="flex items-center space-x-3">
+                    <button
+                      type="button"
+                      onclick="openMediaOutletModal('${group.key}')"
+                      class="inline-flex items-center space-x-0.5 text-xs font-bold text-slate-300 hover:text-white transition"
+                    >
+                      <span>전체 보기</span>
+                      <i data-lucide="list" class="w-3 h-3"></i>
+                    </button>
+                    <a
+                      href="${escapeHtml(group.portalUrl)}"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      class="inline-flex items-center space-x-1 text-xs font-bold ${group.headerTextClass} hover:underline"
+                    >
+                      <span>${escapeHtml(group.portalName)}</span>
+                      <i data-lucide="external-link" class="w-3 h-3"></i>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function setMediaGroupFilter(groupKey) {
+      state.selectedMediaGroup = groupKey;
+      renderAll();
+    }
+
+    function openMediaOutletModal(groupKey) {
+      const group = MEDIA_OUTLET_GROUPS.find((g) => g.key === groupKey);
+      if (!group) return;
+
+      const validPressList = filterArticles(
+        PRESS_RELEASE_ARTICLES.filter(isStrictWeatherOrDisasterArticle)
+      );
+      const listItems = validPressList.filter(
+        (item) => getMediaGroupKeyForArticle(item) === groupKey
+      );
+
+      const modal = document.getElementById('agency-modal');
+      const box = document.getElementById('agency-modal-box');
+      if (!modal || !box) return;
+
+      box.innerHTML = `
+        <div class="p-4 sm:p-5 bg-slate-950 border-b border-slate-800 flex items-center justify-between shrink-0">
+          <div class="flex items-center space-x-2.5 min-w-0">
+            <span class="px-2.5 py-1 text-xs font-extrabold rounded-lg ${group.badgeClass} shrink-0">
+              ${escapeHtml(group.badgeText)}
+            </span>
+            <div class="min-w-0">
+              <h3 class="text-base sm:text-lg font-extrabold text-white truncate">
+                ${escapeHtml(group.outletName)} 재난·안전 보도 (${listItems.length}건)
+              </h3>
+              <p class="text-xs text-slate-400 truncate">
+                ${escapeHtml(group.description)}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="closeAgencyListModal()"
+            class="p-1.5 rounded-xl bg-slate-800 text-slate-300 hover:text-white shrink-0 ml-2"
+          >
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1">
+          ${
+            listItems.length === 0
+              ? `<div class="p-8 text-center text-sm text-slate-400">표시할 보도자료가 없습니다.</div>`
+              : listItems
+                  .map((item) => {
+                    const style = getSeverityStyle(item.severity || '안내');
+                    const isBookmarked = state.bookmarkedIds.includes(item.id);
+                    return `
+                      <article
+                        onclick="closeAgencyListModal(); openArticleModal('${item.id}')"
+                        class="p-4 rounded-2xl bg-slate-950/90 border border-slate-800 hover:border-amber-500/60 cursor-pointer transition space-y-2"
+                      >
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                          <div class="flex items-center space-x-2">
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-black border ${style.badge}">
+                              ${escapeHtml(item.severity || '안내')}
+                            </span>
+                            <span class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-slate-800 text-slate-200 border border-slate-700">
+                              ${escapeHtml(item.category)}
+                            </span>
+                            <span class="text-xs font-semibold text-amber-300 flex items-center">
+                              <i data-lucide="map-pin" class="w-3 h-3 mr-1"></i>
+                              ${escapeHtml(item.district)}
+                            </span>
+                          </div>
+                          <span class="text-xs text-slate-400">${escapeHtml(item.publishedAt)}</span>
+                        </div>
+
+                        <h4 class="text-sm sm:text-base font-extrabold text-white leading-snug">
+                          ${escapeHtml(item.title)}
+                        </h4>
+
+                        <p class="text-xs sm:text-sm text-slate-300 leading-relaxed line-clamp-2">
+                          ${escapeHtml(getDisplaySummary(item))}
+                        </p>
+
+                        <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 text-xs text-slate-400">
+                          <span>출처: ${escapeHtml(item.source)}</span>
+                          <div class="flex items-center space-x-2">
+                            <button
+                              type="button"
+                              onclick="event.stopPropagation(); toggleBookmark('${item.id}'); openMediaOutletModal('${groupKey}')"
+                              class="p-1.5 rounded-lg border transition ${
+                                isBookmarked
+                                  ? 'bg-amber-500/20 border-amber-500 text-amber-400'
+                                  : 'bg-slate-900 border-slate-700 text-slate-400 hover:text-white'
+                              }"
+                              title="기사 저장"
+                            >
+                              <i data-lucide="bookmark" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button
+                              type="button"
+                              onclick="event.stopPropagation(); closeAgencyListModal(); openDraftModal('${item.id}')"
+                              class="px-2.5 py-1 rounded-lg bg-emerald-600/90 hover:bg-emerald-500 text-white text-[11px] font-bold transition"
+                            >
+                              기사작성
+                            </button>
+                            <span class="text-amber-400 font-bold flex items-center">
+                              전문 보기 <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                            </span>
+                          </div>
+                        </div>
+                      </article>
+                    `;
+                  })
+                  .join('')
+          }
+        </div>
+
+        <div class="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between shrink-0">
+          <a
+            href="${escapeHtml(group.portalUrl)}"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-bold transition"
+          >
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span>${escapeHtml(group.portalName)} 바로가기</span>
+          </a>
+
+          <button
+            type="button"
+            onclick="closeAgencyListModal()"
+            class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition"
+          >
+            닫기
+          </button>
+        </div>
+      `;
+
+      modal.classList.remove('hidden');
       lucide.createIcons();
     }
 
@@ -2610,7 +2895,7 @@
       renderAll();
     }
 
-    // Vercel 백엔드(/api/news) 실시간 연동
+    // Vercel 백엔드(/api/news) 실시간 연동 (미리보기 환경에서는 우아하게 기본 데이터 유지)
     async function loadLiveNewsFromVercel(isManualRefresh = false) {
       const statusEl = document.getElementById('live-sync-status');
 
@@ -2635,7 +2920,7 @@
         }
 
         const baseApiUrl =
-          window.location.protocol === 'file:'
+          window.location.protocol === 'file:' || window.location.protocol === 'about:' || window.location.protocol === 'blob:'
             ? 'https://busansafe.vercel.app/api/news'
             : '/api/news';
         const apiUrl = isManualRefresh ? `${baseApiUrl}?t=${Date.now()}` : baseApiUrl;
@@ -2734,7 +3019,7 @@
           statusEl.className = 'hidden sm:inline-flex items-center px-2.5 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-800/80 text-slate-400 border border-slate-700/80';
         }
         if (isManualRefresh) {
-          showToast(err.message || '최신 기사 업데이트 중 일시적 지연이 발생했습니다.');
+          showToast('기본 브리핑 데이터 기준으로 화면을 갱신했습니다.');
         }
       }
     }
@@ -2752,6 +3037,7 @@
         state.searchQuery = '';
         state.showBookmarksOnly = false;
         state.selectedDisasterCategory = 'ALL';
+        state.selectedMediaGroup = 'ALL';
         document.getElementById('search-input').value = '';
         document.getElementById('btn-clear-search').classList.add('hidden');
         districtSelect.value = '전체 구·군';
@@ -2845,9 +3131,11 @@
     });
 
     // =========================================================================
-    // --- 실시간 부산 도로 CCTV 모듈 (국가교통정보센터 ITS API 연동) ---
+    // --- 실시간 부산 도로 CCTV 모듈 (부산시 교통정보서비스센터 + ITS API 연동) ---
     // =========================================================================
-    const CCTV_API_KEY = "5e630421b0d846bfa37c316842cc7330";
+    const ITS_CCTV_API_KEY = "5e630421b0d846bfa37c316842cc7330";
+    const BUSAN_CITY_CCTV_KEY = "91d73d09b210015ac45f6618c8403b2126268ee386f9c0888471e274901a9dc1";
+
     const cctvState = {
       initialized: false,
       map: null,
@@ -2881,16 +3169,171 @@
       busan_east: { minX: 129.11, maxX: 129.32, minY: 35.14, maxY: 35.40, center: [35.2450, 129.2100], zoom: 12 }
     };
 
-    const CCTV_FALLBACK_DATA = [
-      { cctvname: "[경부선] 구서IC", coordx: 129.0928, coordy: 35.2464, cctvurl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-      { cctvname: "[경부선] 부산요금소(노포)", coordx: 129.0984, coordy: 35.2842, cctvurl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-      { cctvname: "[남해선] 대저분기점", coordx: 128.9722, coordy: 35.2136, cctvurl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-      { cctvname: "[남해선] 북부산요금소", coordx: 128.9514, coordy: 35.2189, cctvurl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-      { cctvname: "[남해제2지선] 서부산요금소", coordx: 128.9325, coordy: 35.1561, cctvurl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-      { cctvname: "[부산울산선] 해운대송정IC", coordx: 129.1931, coordy: 35.1883, cctvurl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-      { cctvname: "[부산울산선] 기장일광IC", coordx: 129.2225, coordy: 35.2631, cctvurl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" },
-      { cctvname: "[부산외곽선] 금정산터널(동측)", coordx: 129.0681, coordy: 35.2894, cctvurl: "https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8" }
+    // 샘플 애니메이션(mux.dev) 제거: 실제 좌표 및 공식 교통센터 포털 연계용 기본 지점
+    const BUSAN_CITY_CCTV_SAMPLES = [
+      { cctvname: "[부산시내] 서면교차로", coordx: 129.0593, coordy: 35.1578, cctvurl: "", portalUrl: "https://its.busan.go.kr" },
+      { cctvname: "[부산시내] 연산교차로", coordx: 129.0819, coordy: 35.1866, cctvurl: "", portalUrl: "https://its.busan.go.kr" },
+      { cctvname: "[부산시내] 해운대 해수욕장입구", coordx: 129.1603, coordy: 35.1587, cctvurl: "", portalUrl: "https://its.busan.go.kr" },
+      { cctvname: "[부산시내] 동래교차로", coordx: 129.0844, coordy: 35.2054, cctvurl: "", portalUrl: "https://its.busan.go.kr" },
+      { cctvname: "[부산시내] 사상역 네거리", coordx: 128.9905, coordy: 35.1623, cctvurl: "", portalUrl: "https://its.busan.go.kr" },
+      { cctvname: "[부산시내] 남포동 자갈치교차로", coordx: 129.0306, coordy: 35.0972, cctvurl: "", portalUrl: "https://its.busan.go.kr" },
+      { cctvname: "[부산시내] 광안리 해변로입구", coordx: 129.1186, coordy: 35.1532, cctvurl: "", portalUrl: "https://its.busan.go.kr" },
+      { cctvname: "[부산시내] 하단교차로", coordx: 128.9669, coordy: 35.1062, cctvurl: "", portalUrl: "https://its.busan.go.kr" },
+      { cctvname: "[부산시내] 센텀시티 교차로", coordx: 129.1315, coordy: 35.1695, cctvurl: "", portalUrl: "https://its.busan.go.kr" },
+      { cctvname: "[부산시내] 부산역 광장앞", coordx: 129.0414, coordy: 35.1152, cctvurl: "", portalUrl: "https://its.busan.go.kr" }
     ];
+
+    const ITS_CCTV_FALLBACK_DATA = [
+      { cctvname: "[경부선] 구서IC", coordx: 129.0928, coordy: 35.2464, cctvurl: "", portalUrl: "https://www.roadplus.co.kr" },
+      { cctvname: "[경부선] 부산요금소(노포)", coordx: 129.0984, coordy: 35.2842, cctvurl: "", portalUrl: "https://www.roadplus.co.kr" },
+      { cctvname: "[남해선] 대저분기점", coordx: 128.9722, coordy: 35.2136, cctvurl: "", portalUrl: "https://www.roadplus.co.kr" },
+      { cctvname: "[남해선] 북부산요금소", coordx: 128.9514, coordy: 35.2189, cctvurl: "", portalUrl: "https://www.roadplus.co.kr" },
+      { cctvname: "[남해제2지선] 서부산요금소", coordx: 128.9325, coordy: 35.1561, cctvurl: "", portalUrl: "https://www.roadplus.co.kr" },
+      { cctvname: "[부산울산선] 해운대송정IC", coordx: 129.1931, coordy: 35.1883, cctvurl: "", portalUrl: "https://www.roadplus.co.kr" },
+      { cctvname: "[부산울산선] 기장일광IC", coordx: 129.2225, coordy: 35.2631, cctvurl: "", portalUrl: "https://www.roadplus.co.kr" },
+      { cctvname: "[부산외곽선] 금정산터널(동측)", coordx: 129.0681, coordy: 35.2894, cctvurl: "", portalUrl: "https://www.roadplus.co.kr" }
+    ];
+
+    function normalizeCctvRows(rawItems, prefixLabel = "") {
+      return rawItems
+        .map((row, idx) => {
+          const name =
+            row.cctvname ||
+            row.cctvName ||
+            row.cctvNm ||
+            row.name ||
+            row.locNm ||
+            row.title ||
+            row.CCTVNAME ||
+            row.CCTVNM ||
+            `부산 CCTV ${idx + 1}`;
+
+          let lon = Number(row.coordx ?? row.coordX ?? row.lon ?? row.lng ?? row.x ?? row.lo ?? row.COORDX ?? row.LON);
+          let lat = Number(row.coordy ?? row.coordY ?? row.lat ?? row.y ?? row.la ?? row.COORDY ?? row.LAT);
+
+          // 위도(34~36)와 경도(128~130)가 뒤바뀐 데이터 자동 보정
+          if (Number.isFinite(lat) && Number.isFinite(lon) && lat > 100 && lon < 50) {
+            const tmp = lat;
+            lat = lon;
+            lon = tmp;
+          }
+
+          const url =
+            row.cctvurl ||
+            row.cctvUrl ||
+            row.hlsUrl ||
+            row.streamUrl ||
+            row.url ||
+            row.videoUrl ||
+            row.liveUrl ||
+            row.rtspUrl ||
+            row.CCTVURL ||
+            row.STREAMURL ||
+            "";
+
+          if (!Number.isFinite(lat) || !Number.isFinite(lon)) return null;
+          return {
+            cctvname: prefixLabel && !String(name).startsWith(prefixLabel) ? `${prefixLabel} ${name}` : String(name),
+            coordx: lon,
+            coordy: lat,
+            cctvurl: String(url).trim()
+          };
+        })
+        .filter(Boolean);
+    }
+
+    function parseBusanApiPayload(text) {
+      const trimmed = String(text || "").trim();
+      if (!trimmed) return [];
+      let items = [];
+
+      if (trimmed.startsWith("{") || trimmed.startsWith("[")) {
+        const json = JSON.parse(trimmed);
+        // allorigins 래퍼 처리
+        const inner = json.contents ? JSON.parse(json.contents) : json;
+        const bodyItems =
+          inner?.response?.body?.items?.item ||
+          inner?.response?.body?.items ||
+          inner?.body?.items?.item ||
+          inner?.body?.items ||
+          inner?.items?.item ||
+          inner?.items ||
+          inner?.data ||
+          (Array.isArray(inner) ? inner : []);
+        items = Array.isArray(bodyItems) ? bodyItems : bodyItems ? [bodyItems] : [];
+      } else if (trimmed.startsWith("<")) {
+        const xmlDoc = new DOMParser().parseFromString(trimmed, "text/xml");
+        const nodes = Array.from(xmlDoc.querySelectorAll("item, row, cctv"));
+        items = nodes.map((node) => {
+          const obj = {};
+          Array.from(node.children).forEach((child) => {
+            obj[child.tagName] = child.textContent;
+          });
+          return obj;
+        });
+      }
+
+      return normalizeCctvRows(items, "[부산시내]");
+    }
+
+    async function fetchBusanCityCctv(bounds) {
+      const rawKey = BUSAN_CITY_CCTV_KEY.trim();
+      const encodedKey = encodeURIComponent(rawKey);
+      const baseEndpoints = [
+        `https://apis.data.go.kr/6260000/BusanITSCCTV/getCCTVInfo?serviceKey=${rawKey}&numOfRows=300&pageNo=1&resultType=json`,
+        `https://apis.data.go.kr/6260000/BusanITSCCTV/getCCTVInfo?serviceKey=${encodedKey}&numOfRows=300&pageNo=1&type=json`,
+        `https://apis.data.go.kr/6260000/BusanITSCCTV/getCCTVInfo?serviceKey=${rawKey}&numOfRows=300&pageNo=1`,
+        `https://apis.data.go.kr/6260000/BusanITSCCTV/getCctvInfo?serviceKey=${rawKey}&numOfRows=300&pageNo=1&resultType=json`
+      ];
+
+      // 직접 호출 + CORS 프록시 우회 후보 구성
+      const candidateUrls = [
+        ...baseEndpoints,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(baseEndpoints[0])}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(baseEndpoints[2])}`,
+        `https://corsproxy.io/?${encodeURIComponent(baseEndpoints[0])}`
+      ];
+
+      for (const targetUrl of candidateUrls) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 5500);
+          const res = await fetch(targetUrl, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!res.ok) continue;
+
+          const text = await res.text();
+          const normalized = parseBusanApiPayload(text);
+          if (normalized.length > 0) {
+            const inBounds = normalized.filter(
+              (c) =>
+                c.coordx >= bounds.minX &&
+                c.coordx <= bounds.maxX &&
+                c.coordy >= bounds.minY &&
+                c.coordy <= bounds.maxY
+            );
+            return {
+              rows: inBounds.length > 0 ? inBounds : normalized,
+              isLive: true
+            };
+          }
+        } catch (_) {
+          // 다음 엔드포인트 또는 프록시로 계속 시도
+        }
+      }
+
+      const regionalSamples = BUSAN_CITY_CCTV_SAMPLES.filter(
+        (c) =>
+          c.coordx >= bounds.minX &&
+          c.coordx <= bounds.maxX &&
+          c.coordy >= bounds.minY &&
+          c.coordy <= bounds.maxY
+      );
+      return {
+        rows: regionalSamples.length > 0 ? regionalSamples : BUSAN_CITY_CCTV_SAMPLES,
+        isLive: false
+      };
+    }
 
     function createBusanVectorRoadLayer() {
       const group = L.layerGroup();
@@ -2965,7 +3408,7 @@
         cctvState.initialized = true;
         const initialRegion = CCTV_REGION_BOUNDS.busan_all;
         cctvState.map = L.map('cctv-map', { zoomControl: false }).setView(initialRegion.center, initialRegion.zoom);
-        setCctvMapTile('esri_street');
+        setCctvMapTile('esri_sat');
         L.control.zoom({ position: 'topright' }).addTo(cctvState.map);
         cctvState.markersLayer = L.layerGroup().addTo(cctvState.map);
 
@@ -3000,18 +3443,64 @@
       setTimeout(() => { if (cctvState.map) cctvState.map.invalidateSize(); }, 400);
     }
 
-    function showCctvBanner(message) {
+    function showCctvBanner(message, tone = 'amber') {
       const banner = document.getElementById('cctv-status-banner');
       const text = document.getElementById('cctv-status-text');
       if (!banner || !text) return;
       text.textContent = message;
+      if (tone === 'emerald') {
+        banner.className = "bg-emerald-500/15 border border-emerald-500/40 text-emerald-200 px-4 py-2.5 rounded-xl text-xs flex items-center justify-between";
+      } else {
+        banner.className = "bg-amber-500/15 border border-amber-500/40 text-amber-200 px-4 py-2.5 rounded-xl text-xs flex items-center justify-between";
+      }
       banner.classList.remove('hidden');
+    }
+
+    async function fetchItsRoadCctv(type, bounds) {
+      const apiUrl = `https://openapi.its.go.kr:9443/cctvInfo?apiKey=${ITS_CCTV_API_KEY}&type=${type}&cctvType=1&minX=${bounds.minX}&maxX=${bounds.maxX}&minY=${bounds.minY}&maxY=${bounds.maxY}&getType=json`;
+      const candidates = [
+        apiUrl,
+        `https://corsproxy.io/?${encodeURIComponent(apiUrl)}`,
+        `https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}`
+      ];
+
+      for (const targetUrl of candidates) {
+        try {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), 6000);
+          const response = await fetch(targetUrl, { signal: controller.signal });
+          clearTimeout(timer);
+          if (!response.ok) continue;
+
+          const text = await response.text();
+          if (!text || text.trim().startsWith('<')) continue;
+          const parsed = JSON.parse(text);
+          const json = parsed.contents ? JSON.parse(parsed.contents) : parsed;
+
+          let cctvArray = [];
+          if (json.response && json.response.data) {
+            cctvArray = Array.isArray(json.response.data) ? json.response.data : [json.response.data];
+          } else if (json.data) {
+            cctvArray = json.data;
+          }
+
+          const prefix = type === 'ex' ? '[고속도로]' : '[국도/간선]';
+          const normalized = normalizeCctvRows(cctvArray, prefix);
+          if (normalized.length > 0) {
+            return normalized;
+          }
+        } catch (_) {
+          // 다음 경로 재시도
+        }
+      }
+      throw new Error('ITS 실시간 API 연결 실패');
     }
 
     async function fetchBusanCctvData() {
       const roadType = document.getElementById('cctv-road-type').value;
       const regionKey = document.getElementById('cctv-region-select').value;
       const bounds = CCTV_REGION_BOUNDS[regionKey];
+      const badge = document.getElementById('cctv-api-badge');
 
       if (cctvState.map) {
         cctvState.map.flyTo(bounds.center, bounds.zoom, { duration: 0.8 });
@@ -3021,46 +3510,71 @@
       listEl.innerHTML = `
         <div class="flex flex-col items-center justify-center py-10 text-slate-400 gap-2">
           <div class="w-5 h-5 border-2 border-emerald-400 border-t-transparent rounded-full animate-spin"></div>
-          <span class="text-xs">부산권 CCTV 데이터를 조회 중입니다...</span>
+          <span class="text-xs">부산권 실시간 CCTV 데이터를 조회 중입니다...</span>
         </div>
       `;
 
-      const apiUrl = `https://openapi.its.go.kr:9443/cctvInfo?apiKey=${CCTV_API_KEY}&type=${roadType}&cctvType=1&minX=${bounds.minX}&maxX=${bounds.maxX}&minY=${bounds.minY}&maxY=${bounds.maxY}&getType=json`;
+      if (roadType === 'busan_city') {
+        const [cityRes, itsUrbanRes] = await Promise.allSettled([
+          fetchBusanCityCctv(bounds),
+          fetchItsRoadCctv('its', bounds)
+        ]);
+
+        const cityRows = cityRes.status === 'fulfilled' ? cityRes.value.rows : BUSAN_CITY_CCTV_SAMPLES;
+        const cityLive = cityRes.status === 'fulfilled' && cityRes.value.isLive;
+        const urbanStreamRows = itsUrbanRes.status === 'fulfilled' ? itsUrbanRes.value : [];
+
+        // 시내 주요 지점과 ITS 시내 간선 실시간 스트림 결합
+        const combinedCity = [...urbanStreamRows, ...cityRows].sort((a, b) => (b.cctvurl ? 1 : 0) - (a.cctvurl ? 1 : 0));
+        cctvState.allData = combinedCity;
+
+        if (urbanStreamRows.length > 0 || cityLive) {
+          const liveCount = combinedCity.filter((c) => Boolean(c.cctvurl)).length;
+          showCctvBanner(`부산 시내 간선 및 교차로 CCTV 조회 완료 (실시간 스트림 ${liveCount}개)`, 'emerald');
+          if (badge) {
+            badge.textContent = `시내 실시간 ${liveCount}개`;
+            badge.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold";
+          }
+        } else {
+          showCctvBanner("부산시 공공데이터 API는 위치 정보 위주이며 브라우저 CORS 제한이 있어 공식 교통정보센터 링크를 함께 제공합니다.", 'amber');
+          if (badge) {
+            badge.textContent = "부산시내 안내";
+            badge.className = "px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold";
+          }
+        }
+        document.getElementById('cctv-search-input').value = '';
+        renderBusanCctvList(cctvState.allData);
+        renderBusanCctvMarkers(cctvState.allData);
+        return;
+      }
 
       try {
-        const response = await fetch(apiUrl);
-        if (!response.ok) throw new Error(`HTTP 오류: ${response.status}`);
-
-        const json = await response.json();
-        let cctvArray = [];
-        if (json.response && json.response.data) {
-          cctvArray = Array.isArray(json.response.data) ? json.response.data : [json.response.data];
-        } else if (json.data) {
-          cctvArray = json.data;
-        }
+        const cctvArray = await fetchItsRoadCctv(roadType, bounds);
 
         if (cctvArray.length === 0) {
-          showCctvBanner("선택한 조건에 조회된 CCTV가 없습니다.");
+          showCctvBanner("선택한 조건에 조회된 CCTV가 없습니다.", 'amber');
           cctvState.allData = [];
         } else {
-          document.getElementById('cctv-status-banner').classList.add('hidden');
+          showCctvBanner(`ITS 국가교통정보센터 실시간 CCTV ${cctvArray.length}개 연동 완료`, 'emerald');
           cctvState.allData = cctvArray;
         }
 
-        const badge = document.getElementById('cctv-api-badge');
-        badge.textContent = "실시간 API 연동";
-        badge.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold";
+        if (badge) {
+          badge.textContent = `ITS 실시간 ${cctvArray.length}개`;
+          badge.className = "px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold";
+        }
 
         document.getElementById('cctv-search-input').value = '';
         renderBusanCctvList(cctvState.allData);
         renderBusanCctvMarkers(cctvState.allData);
       } catch (error) {
-        showCctvBanner("브라우저 보안(CORS) 또는 네트워크 제한으로 테스트용 부산 샘플 모드로 전환합니다.");
-        const badge = document.getElementById('cctv-api-badge');
-        badge.textContent = "테스트 샘플 모드";
-        badge.className = "px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold";
+        showCctvBanner("ITS 실시간 서버 응답 지연으로 기본 지점 목록을 표시합니다.", 'amber');
+        if (badge) {
+          badge.textContent = "연동 대기";
+          badge.className = "px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 border border-amber-500/30 font-semibold";
+        }
 
-        cctvState.allData = CCTV_FALLBACK_DATA;
+        cctvState.allData = ITS_CCTV_FALLBACK_DATA;
         renderBusanCctvList(cctvState.allData);
         renderBusanCctvMarkers(cctvState.allData);
       }
@@ -3089,18 +3603,24 @@
               <i data-lucide="video" class="w-3.5 h-3.5"></i>
             </div>
             <div class="truncate">
-              <div class="text-xs sm:text-sm font-bold text-slate-200 group-hover:text-white truncate">${escapeHtml(item.cctvname || '이름 없음')}</div>
-              <div class="text-[10px] text-slate-500">위도 ${Number(item.coordy).toFixed(4)}, 경도 ${Number(item.coordx).toFixed(4)}</div>
+              <div class="text-xs font-bold text-slate-100 group-hover:text-white truncate">
+                ${escapeHtml(item.cctvname || '부산 도로 CCTV')}
+              </div>
+              <div class="text-[10px] text-slate-400 truncate">
+                좌표: ${Number(item.coordy).toFixed(4)}, ${Number(item.coordx).toFixed(4)}
+              </div>
             </div>
           </div>
-          <i data-lucide="play" class="w-3.5 h-3.5 text-slate-600 group-hover:text-emerald-400 shrink-0 transition"></i>
+          <span class="text-[10px] font-bold text-emerald-400 opacity-0 group-hover:opacity-100 transition shrink-0">
+            재생 →
+          </span>
         `;
-        btn.onclick = () => {
-          playBusanCctv(item);
-          if (cctvState.map) {
-            cctvState.map.flyTo([item.coordy, item.coordx], 13, { duration: 0.7 });
+        btn.addEventListener('click', () => {
+          if (cctvState.map && Number.isFinite(Number(item.coordy)) && Number.isFinite(Number(item.coordx))) {
+            cctvState.map.flyTo([Number(item.coordy), Number(item.coordx)], 14, { duration: 0.6 });
           }
-        };
+          playBusanCctv(item);
+        });
         listEl.appendChild(btn);
       });
 
@@ -3108,50 +3628,98 @@
     }
 
     function renderBusanCctvMarkers(dataList) {
-      if (!cctvState.markersLayer) return;
+      if (!cctvState.map || !cctvState.markersLayer) return;
       cctvState.markersLayer.clearLayers();
 
-      const customIcon = L.divIcon({
-        className: 'custom-cctv-div-icon',
-        html: `<div class="cctv-marker w-6 h-6"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></div>`,
-        iconSize: [24, 24],
-        iconAnchor: [12, 12]
-      });
+      dataList.slice(0, 300).forEach((item) => {
+        const lat = Number(item.coordy);
+        const lon = Number(item.coordx);
+        if (!Number.isFinite(lat) || !Number.isFinite(lon)) return;
 
-      dataList.slice(0, 500).forEach((item) => {
-        if (!item.coordy || !item.coordx) return;
-        const marker = L.marker([item.coordy, item.coordx], { icon: customIcon });
-        marker.bindTooltip(item.cctvname || 'CCTV', { direction: 'top', offset: [0, -10] });
+        const markerIcon = L.divIcon({
+          className: 'cctv-marker',
+          html: `<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.934a.5.5 0 0 0-.777-.416L16 11"/><rect width="14" height="12" x="2" y="6" rx="2"/></svg>`,
+          iconSize: [24, 24],
+          iconAnchor: [12, 12]
+        });
+
+        const marker = L.marker([lat, lon], { icon: markerIcon });
+        marker.bindTooltip(escapeHtml(item.cctvname || '부산 CCTV'), {
+          direction: 'top',
+          offset: [0, -10]
+        });
         marker.on('click', () => playBusanCctv(item));
-        cctvState.markersLayer.addLayer(marker);
+        marker.addTo(cctvState.markersLayer);
       });
     }
+
+    let snapshotRefreshTimer = null;
 
     function playBusanCctv(cctvItem) {
       const playerCard = document.getElementById('cctv-player-card');
       const titleEl = document.getElementById('cctv-player-title');
       const coordsEl = document.getElementById('cctv-player-coords');
       const videoEl = document.getElementById('cctv-video');
+      const imgEl = document.getElementById('cctv-snapshot-img');
       const loaderEl = document.getElementById('cctv-video-loader');
       const errorEl = document.getElementById('cctv-video-error');
       const directLink = document.getElementById('cctv-direct-link');
+      const streamBadge = document.getElementById('cctv-stream-badge');
 
       playerCard.classList.remove('hidden');
       titleEl.textContent = cctvItem.cctvname || '실시간 CCTV';
       coordsEl.textContent = `좌표: ${Number(cctvItem.coordy).toFixed(4)}, ${Number(cctvItem.coordx).toFixed(4)}`;
       loaderEl.classList.remove('hidden');
       errorEl.classList.add('hidden');
+      videoEl.classList.remove('hidden');
+      if (imgEl) {
+        imgEl.classList.add('hidden');
+        imgEl.removeAttribute('src');
+      }
+      if (snapshotRefreshTimer) {
+        clearInterval(snapshotRefreshTimer);
+        snapshotRefreshTimer = null;
+      }
 
-      const streamUrl = cctvItem.cctvurl;
-      directLink.href = streamUrl;
+      const rawUrl = String(cctvItem.cctvurl || '').trim();
+      // HTTPS 페이지 내 혼합 콘텐츠(Mixed Content) 차단을 피하기 위해 http -> https 우선 시도
+      const streamUrl =
+        window.location.protocol === 'https:' && rawUrl.startsWith('http://')
+          ? rawUrl.replace(/^http:\/\//i, 'https://')
+          : rawUrl;
+
+      const fallbackPortal = cctvItem.portalUrl || (String(cctvItem.cctvname || '').includes('부산시내') ? 'https://its.busan.go.kr' : 'https://www.roadplus.co.kr');
+      directLink.href = rawUrl || fallbackPortal;
+      directLink.textContent = rawUrl ? '실시간 영상 새 창 열기' : '공식 교통정보센터에서 보기';
 
       if (cctvState.hlsInstance) {
         cctvState.hlsInstance.destroy();
         cctvState.hlsInstance = null;
       }
 
-      if (streamUrl && streamUrl.includes('.m3u8')) {
-        if (Hls.isSupported()) {
+      const isImageOrMjpeg = /\.(jpg|jpeg|png|gif|mjpg|mjpeg)(\?|$)/i.test(streamUrl) || /snapshot|image|mjpeg/i.test(streamUrl);
+
+      if (streamUrl && isImageOrMjpeg && imgEl) {
+        videoEl.classList.add('hidden');
+        imgEl.classList.remove('hidden');
+        if (streamBadge) streamBadge.textContent = 'LIVE CAM';
+
+        const loadSnapshot = () => {
+          const sep = streamUrl.includes('?') ? '&' : '?';
+          imgEl.src = `${streamUrl}${sep}_ts=${Date.now()}`;
+        };
+        imgEl.onload = () => loaderEl.classList.add('hidden');
+        imgEl.onerror = () => {
+          clearInterval(snapshotRefreshTimer);
+          snapshotRefreshTimer = null;
+          loaderEl.classList.add('hidden');
+          errorEl.classList.remove('hidden');
+        };
+        loadSnapshot();
+        snapshotRefreshTimer = setInterval(loadSnapshot, 3000);
+      } else if (streamUrl && (streamUrl.includes('.m3u8') || /hls|playlist/i.test(streamUrl))) {
+        if (streamBadge) streamBadge.textContent = 'HLS LIVE';
+        if (window.Hls && Hls.isSupported()) {
           cctvState.hlsInstance = new Hls({ enableWorker: true, lowLatencyMode: true });
           cctvState.hlsInstance.loadSource(streamUrl);
           cctvState.hlsInstance.attachMedia(videoEl);
@@ -3171,16 +3739,27 @@
           videoEl.src = streamUrl;
           videoEl.addEventListener('loadedmetadata', () => {
             loaderEl.classList.add('hidden');
-            videoEl.play();
+            videoEl.play().catch(() => {});
           });
+        } else {
+          loaderEl.classList.add('hidden');
+          errorEl.classList.remove('hidden');
         }
-      } else {
+      } else if (streamUrl) {
+        if (streamBadge) streamBadge.textContent = 'STREAM';
         videoEl.src = streamUrl;
         videoEl.onloadeddata = () => loaderEl.classList.add('hidden');
         videoEl.onerror = () => {
           loaderEl.classList.add('hidden');
           errorEl.classList.remove('hidden');
         };
+      } else {
+        const errMsgEl = document.getElementById('cctv-error-msg');
+        if (errMsgEl) {
+          errMsgEl.textContent = '해당 지점은 공공기관 OpenAPI 스트림 URL이 비어있거나 보안(CORS)으로 직접 재생이 제한되어 공식 교통센터로 안내합니다.';
+        }
+        loaderEl.classList.add('hidden');
+        errorEl.classList.remove('hidden');
       }
       lucide.createIcons();
     }
@@ -3203,7 +3782,13 @@
     function closeCctvPlayer() {
       const playerCard = document.getElementById('cctv-player-card');
       const videoEl = document.getElementById('cctv-video');
+      const imgEl = document.getElementById('cctv-snapshot-img');
       const btn = document.getElementById('btn-cctv-fullscreen');
+
+      if (snapshotRefreshTimer) {
+        clearInterval(snapshotRefreshTimer);
+        snapshotRefreshTimer = null;
+      }
 
       if (cctvState.isExpanded) {
         cctvState.isExpanded = false;
@@ -3215,6 +3800,10 @@
       videoEl.pause();
       videoEl.removeAttribute('src');
       videoEl.load();
+      if (imgEl) {
+        imgEl.classList.add('hidden');
+        imgEl.removeAttribute('src');
+      }
 
       if (cctvState.hlsInstance) {
         cctvState.hlsInstance.destroy();
